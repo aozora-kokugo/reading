@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>青空読解教室（試作）</title>
-<meta name="claude:search" content="青空文庫の短編小説を、ふりがなと語釈つきで読める読書アプリの試作版です。アンケートで作品をえらび、本文を横書き・縦書きで読み、レベル別の理解度テストや作文に取り組めます。国語の読解練習用の教材サイトです。">
+<title>青空読解教室（プレリリース版）</title>
+<meta name="claude:search" content="青空文庫の短編小説を、ふりがなと語釈つきで読める読書アプリのプレリリース版です。アンケートで作品をえらび、本文を横書き・縦書きで読み、レベル別の理解度テストや作文に取り組めます。国語の読解練習用の教材サイトです。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho&display=swap" rel="stylesheet">
 <style>
@@ -168,7 +168,7 @@ th{background:var(--skyL);white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="top" id="top"><button class="logo" id="logo" title="最初のページにもどる">青空読解教室</button><small>試作版</small>
+<header class="top" id="top"><button class="logo" id="logo" title="最初のページにもどる">青空読解教室</button><small>プレリリース版</small>
 <nav class="steps" id="steps" aria-label="ページの移動"><button data-s="0">作品をえらぶ</button><button data-s="1">読む</button><button data-s="2">テスト</button></nav></header>
 <div id="app"></div>
 
@@ -240,7 +240,7 @@ const bindOpen=()=>app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>op
 function home(){
  step(0);S.view='home';app.onclick=null;
  const cont=S.work?`<section class="card"><p style="margin:0 0 8px">前に開いた作品：<b>${esc(S.work.title)}</b></p><button class="btn ghost" id="cont">つづきを読む</button></section>`:'';
- app.innerHTML=`<main><h1>どうやって作品をえらぶ？</h1><p class="lead">いま読める作品は ${CATALOG.filter(w=>w.ready).length} 作品です（準備中をふくめて ${CATALOG.length} 作品）。</p>
+ app.innerHTML=`<main><h1>どうやって作品をえらぶ？</h1><p class="lead">いま読める作品は ${CATALOG.filter(w=>w.ready).length} 作品です${CATALOG.length>CATALOG.filter(w=>w.ready).length?`（準備中をふくめて ${CATALOG.length} 作品）`:''}。</p>
  <div class="menu">
   <button class="mbtn" id="mSurvey"><span class="mtag">まよったらココから！</span><b>自分に合った作品をさがす</b><span>4つの質問に答えると、おすすめを出します</span></button>
   <button class="mbtn" id="mTitle"><b>タイトルからえらぶ</b><span>作品の名前の、あいうえお順</span></button>
