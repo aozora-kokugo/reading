@@ -12,13 +12,13 @@
 VOICE: やさしく落ち着いた教室の声。迷わせない、急がせない。
 IDEA: 青空の下の「読書カード」と、紙の本文ページ。
 PICTURE: 本文そのものと、大きなタップボタン。
-COLOUR and TYPE: 空色の帯・白い紙・赤い蝋燭の差し色。UDデジタル教科書体（なければBIZ UD）。
+COLOUR and TYPE: 空色の帯・白い紙。次へ進むボタンは濃い青（赤は「まちがい」「じっくり挑戦」だけに使う）。UDデジタル教科書体（なければBIZ UD）。
 LAYOUT: 1列。上に今いる場所、下に次の一歩。
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f8fc,#0f1720);--paper:light-dark(#ffffff,#18222d);--ink:light-dark(#1a2230,#e8eef5);
 --sub:light-dark(#4a5666,#a9b6c4);--sky:light-dark(#1f6fc4,#5aa6f0);--skyD:light-dark(#164f8c,#9fcbf6);--skyL:light-dark(#e3effb,#1d3550);
---red:light-dark(#c8312b,#ff7a6e);--redL:light-dark(#fdecea,#3a1f1e);--line:light-dark(#cfd9e4,#33414f);--ok:light-dark(#1d7a3e,#6fd394);
+--go:light-dark(#164f8c,#2a6fbf);--goL:light-dark(#e3effb,#1d3550);--red:light-dark(#c8312b,#ff7a6e);--redL:light-dark(#fdecea,#3a1f1e);--line:light-dark(#cfd9e4,#33414f);--ok:light-dark(#1d7a3e,#6fd394);
 --ui:"UD デジタル 教科書体 NK","UD Digi Kyokasho NK","UD デジタル 教科書体 NP","UD Digi Kyokasho NP","UD Digi Kyokasho NK-R","UD Digi Kyokasho NP-R","UD デジタル 教科書体 NK-R","UD Digital Kyokasho NK-R","UD デジタル 教科書体 N-R","UD Digital Kyokasho N-R","UDDigiKyokashoNK-R","UDDigiKyokashoN-R","BIZ UDPGothic",sans-serif;
 --read:"UD デジタル 教科書体 N","UD Digi Kyokasho N","UD デジタル 教科書体 NP","UD Digi Kyokasho NP","UD Digi Kyokasho N-R","UD Digi Kyokasho NP-R","UD デジタル 教科書体 N-R","UD Digital Kyokasho N-R","UD デジタル 教科書体 NK-R","UD Digital Kyokasho NK-R","UDDigiKyokashoN-R","UDDigiKyokashoNK-R","BIZ UDPMincho",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -44,7 +44,7 @@ h2{font-size:21px;margin:28px 0 10px}
 .chip[aria-pressed=true]{border-color:var(--sky);background:var(--skyL);font-weight:700}
 .chip[aria-pressed=true]::before{content:"✓ ";color:var(--sky)}
 .btn{min-height:52px;padding:10px 26px;border-radius:12px;border:0;background:var(--sky);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
-.btn.red{background:var(--red)}.btn.ghost{background:transparent;color:var(--skyD);border:2px solid var(--sky)}
+.btn.go{background:var(--go)}.btn.ghost{background:transparent;color:var(--skyD);border:2px solid var(--sky)}
 .btn:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
 :focus-visible{outline:3px solid var(--skyD);outline-offset:2px}
@@ -121,7 +121,7 @@ rt{font-size:.5em;font-family:var(--ui);letter-spacing:0}
 .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 .lv button{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--paper);cursor:pointer;min-height:96px}
 .lv button b{display:block;font-size:19px;color:var(--sky)}.lv button span{font-size:15px;color:var(--sub)}
-.hs{display:block;margin-top:8px;font-size:14px;color:var(--sub)}.hs.done{color:var(--ink)}.hs b{font-size:17px;color:var(--red)}
+.hs{display:block;margin-top:8px;font-size:14px;color:var(--sub)}.hs.done{color:var(--ink)}.hs b{font-size:17px;color:var(--go)}
 .who{margin:0 0 14px}.link{background:none;border:0;color:var(--skyD);text-decoration:underline;cursor:pointer;min-height:44px;font-size:15px}
 .lv button[aria-pressed=true]{border-color:var(--sky);background:var(--skyL)}
 .skbox{margin-top:12px}.skbox button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;border:2px solid var(--line);border-left:10px solid var(--sky);border-radius:14px;background:var(--paper);cursor:pointer;min-height:88px}
@@ -157,7 +157,7 @@ textarea{min-height:120px;font-family:var(--ui)}
 .idbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .idbox input{max-width:220px;font-size:28px;letter-spacing:.2em;text-align:center}
 .err{color:var(--red);font-weight:700;margin-top:6px}
-.confirm{border-color:var(--red);background:var(--redL)}
+.confirm{border-color:var(--go);background:var(--goL)}
 .confirm .big{font-size:34px;letter-spacing:.2em;font-weight:700}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 th{background:var(--skyL);white-space:nowrap}
@@ -345,13 +345,13 @@ function reader(){
  app.innerHTML=`<div class="tools">${hasRuby?seg('ふりがな','ruby',[['all','全部'],['hard','難しい字だけ'],['none','なし']]):''}
  ${seg('文字','fs',[[17,'小'],[20,'中'],[24,'大'],[29,'特大']])}${seg('向き','vert',[[false,'横書き'],[true,'縦書き']])}${seg('下線','ul',[[true,'あり'],[false,'なし']])}</div>
  <main style="padding-top:8px;padding-bottom:0"><h1 style="font-family:var(--read);font-weight:400">${esc(w.title)}</h1><p class="lead">${esc(w.author)}</p>
- <div class="row" style="margin:0 0 4px"><button class="btn red" id="toTest2">テストへ進む</button><span class="note">読み終わった人や、もう一度テストに挑戦したい人はここから</span></div>
+ <div class="row" style="margin:0 0 4px"><button class="btn go" id="toTest2">テストへ進む</button><span class="note">読み終わった人や、もう一度テストに挑戦したい人はここから</span></div>
  ${w.caution?`<section class="card caution"><b>注意！</b><p>${esc(w.caution)}</p></section>`:''}
  ${w.audio&&w.audio.length?`<section class="card audio"><b>🔊 朗読を聴く</b>${w.audio.map(a=>`<p style="margin:6px 0 0"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.label)}</a><br><span class="note">${esc(a.note)}</span></p>`).join('')}</section>`:''}</main>
  <div class="page ${P.vert?'vert':''} ${P.ul?'':'noul'}" id="page"><p class="hint">${P.ul?'<span class="ul">下線</span>のことばをクリックすると、意味が出ます':'カーソルを合わせて色が変わることばは、クリックすると意味が出ます'}</p><div class="text" id="text" style="--fs:${P.fs}px">${renderText(w,P.ruby)}</div>
  <div class="credit">${esc(w.credit)}</div></div>
  ${P.vert?'<div class="vnav"><button class="btn ghost" id="vNext">◀ つぎへ</button><span class="vhint">マウスのホイール・矢印キーでも動かせます</span><button class="btn ghost" id="vPrev">もどる ▶</button></div>':''}
- <main style="padding-top:0;padding-bottom:60px"><div class="row"><button class="btn red" id="toTest">読み終わった！テストへ</button><button class="btn ghost" id="back">おすすめにもどる</button></div></main><div id="sheet"></div>`;
+ <main style="padding-top:0;padding-bottom:60px"><div class="row"><button class="btn go" id="toTest">読み終わった！テストへ</button><button class="btn ghost" id="back">おすすめにもどる</button></div></main><div id="sheet"></div>`;
  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;P[k]=k==='fs'?+v:(k==='vert'||k==='ul')?v==='true':v;store.set('prefs',P);const y=window.scrollY;reader();window.scrollTo(0,y)});
  // 語釈：1回目のクリックで表示、同じことばをもう一度クリックで閉じる（×・Escでも閉じる）
  const t=$('#text');let cur=null;
@@ -405,7 +405,7 @@ function idGate(nx,bk){ // nx：IDを入れたあとの画面／bk：もどる�
    if(!found){$('#err').textContent=notFound;return}}
   else if(!VALID_IDS.includes(id)){$('#err').textContent=notFound;return}
   $('#conf').innerHTML=`<section class="card confirm"><p style="margin:0 0 4px">この国語IDで合っていますか？</p><div class="big">${id}</div>
-  <div class="row"><button class="btn red" id="yes">はい</button><button class="btn ghost" id="no">なおす</button></div></section>`;
+  <div class="row"><button class="btn go" id="yes">はい</button><button class="btn ghost" id="no">なおす</button></div></section>`;
   $('#yes').focus();$('#no').onclick=()=>{$('#conf').innerHTML='';inp.focus()};$('#yes').onclick=()=>{S.kid=id;go(nx||testHome)}};
  $('#back').onclick=()=>go(bk||reader);
 }
@@ -458,7 +458,7 @@ function test(){
  ${g?`<section class="card" style="text-align:center"><div class="score">${g.sc} / ${g.max}</div><p style="margin:6px 0 0">${g.sc===g.max?'全問正解！すごい！':g.sc>=g.max-1?'よくできました！':'解説を読んで、本文をもう一度たしかめよう。'}</p></section>`:''}
  ${T.items.map(item).join('')}
  <div id="send"></div>
- <div class="row" id="btns">${auto&&!ck?`<button class="btn red" id="check">送信して答え合わせ</button><span class="note">国語ID <b>${S.kid}</b> で送信します。送信すると答えと解説が出ます（送信したあとは答えを直せません）。</span>`:''}<button class="btn ghost" id="back">レベル選びにもどる</button></div></main></div>
+ <div class="row" id="btns">${auto&&!ck?`<button class="btn go" id="check">送信して答え合わせ</button><span class="note">国語ID <b>${S.kid}</b> で送信します。送信すると答えと解説が出ます（送信したあとは答えを直せません）。</span>`:''}<button class="btn ghost" id="back">レベル選びにもどる</button></div></main></div>
  <button class="btn fab" id="paneOpen">📖 本文を見る</button>`;
  app.querySelectorAll('.hintbtn').forEach(b=>b.onclick=()=>hint(+b.dataset.h,b));
 
@@ -600,7 +600,7 @@ function skBox(){
  if(K.sent){box.innerHTML=skCard(K.res);$('#again').onclick=()=>go(CW().own?ownWork:testHome);return}
  if(!skReady()){box.innerHTML=`<section class="card"><p class="note" style="margin:0">${!K.type?'課題を選ぶと、書くところが出ます。':skTask(K.type).two?'「選んだ一文」と「そのわけ」の両方を書くと、送信できるようになります。':'書きはじめると、送信できるようになります。'}</p></section>`;delete box.dataset.on;return}
  if(box.dataset.on)return;box.dataset.on=1;
- box.innerHTML=`<section class="card"><p style="margin:0 0 10px">国語ID <b style="font-size:22px;letter-spacing:.15em">${S.kid}</b> で送信します（送信したあとは直せません）。</p><button class="btn red" id="sendBtn">送信する</button></section><div id="conf"></div>`;
+ box.innerHTML=`<section class="card"><p style="margin:0 0 10px">国語ID <b style="font-size:22px;letter-spacing:.15em">${S.kid}</b> で送信します（送信したあとは直せません）。</p><button class="btn go" id="sendBtn">送信する</button></section><div id="conf"></div>`;
  $('#sendBtn').onclick=skSend;
 }
 async function skSend(){
@@ -683,7 +683,7 @@ function egBox(){
  const box=$('#send'),K=S.ez;if(!box)return;
  if(K.sent){box.innerHTML=egCard(K.res);$('#again').onclick=()=>go(CW().own?ownWork:testHome);return}
  if(!K.type||!K.imgs.length){box.innerHTML=`<section class="card"><p class="note" style="margin:0">${!K.type?'課題を選ぶと、画像を選ぶところが出ます。':'画像を1枚以上選ぶと、送信できるようになります。'}</p></section>`;return}
- box.innerHTML=`<section class="card"><p style="margin:0 0 10px">国語ID <b style="font-size:22px;letter-spacing:.15em">${S.kid}</b> で、画像${K.imgs.length}枚（あわせて約${kb(K.imgs.reduce((a,g)=>a+g.size,0))}KB）を送信します（送信したあとは直せません）。</p><button class="btn red" id="sendBtn">送信する</button></section><div id="conf"></div>`;
+ box.innerHTML=`<section class="card"><p style="margin:0 0 10px">国語ID <b style="font-size:22px;letter-spacing:.15em">${S.kid}</b> で、画像${K.imgs.length}枚（あわせて約${kb(K.imgs.reduce((a,g)=>a+g.size,0))}KB）を送信します（送信したあとは直せません）。</p><button class="btn go" id="sendBtn">送信する</button></section><div id="conf"></div>`;
  $('#sendBtn').onclick=egSend;
 }
 async function egSend(){
@@ -707,7 +707,7 @@ function sendBox(ready){
  const box=$('#send');if(!box)return;
  if(!ready){box.innerHTML=`<section class="card"><p class="note" style="margin:0">全部の問題に答えると、送信できるようになります。</p></section>`;delete box.dataset.on;return}
  if(box.dataset.on)return;box.dataset.on=1;
- box.innerHTML=`<section class="card"><p style="margin:0 0 10px">国語ID <b style="font-size:22px;letter-spacing:.15em">${S.kid}</b> で送信します。</p><button class="btn red" id="sendBtn">送信する</button></section><div id="conf"></div>`;
+ box.innerHTML=`<section class="card"><p style="margin:0 0 10px">国語ID <b style="font-size:22px;letter-spacing:.15em">${S.kid}</b> で送信します。</p><button class="btn go" id="sendBtn">送信する</button></section><div id="conf"></div>`;
  $('#sendBtn').onclick=submit;
 }
 // 回答スプレッドシート（Apps Script）に送る。結果は {ok, msg}
