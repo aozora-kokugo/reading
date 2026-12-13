@@ -190,8 +190,11 @@ th{background:var(--skyL);white-space:nowrap}
 <script>
 {
 // ===== 設定 =====
-const SUBMIT_URL = ""; // Apps Scriptの「公開」URLをここに入れる（空のあいだは送信せず、内容だけ表示）
-const VALID_IDS = ["270031","270004","270117"]; // 試作用。本番は回答スプレッドシートの国語ID一覧から読み込む
+// Apps Scriptのウェブアプリ URL（…/exec で終わるもの）を、" " のあいだに入れる
+const SUBMIT_URL_PUBLIC = "https://script.google.com/macros/s/AKfycbwhokAQWZ93-h2jVJU3aiFCFNge2FPG002-dtah7kFqtb6HSGpjHLyRrNFQLIP5ldGX/exec";
+// 送信するのは GitHub Pages（…github.io）で開いたときだけ。Claudeの試作ページでは送信せず、内容だけ表示する
+const SUBMIT_URL = /(\.github\.io|^localhost)$/.test(location.hostname) ? SUBMIT_URL_PUBLIC : "";
+const VALID_IDS = ["270031","270004","270117"]; // 試作ページ用。送信先があるときは、回答スプレッドシートの「国語ID一覧」で確かめる
 // 公開の段階："pre"＝プレリリース（pre:true の作品だけ表示）／"full"＝本格リリース（ready:true の作品をすべて表示）
 const STAGE = "pre";
 // 作品の目録（本文データがまだない作品は ready:false。プレリリース作品は pre:true）
@@ -387,14 +390,20 @@ function idGate(nx,bk){ // nx：IDを入れたあとの画面／bk：もどる�
  step(2);S.view='test';app.onclick=null;
  app.innerHTML=`<main><h1>国語IDを入れよう</h1><p class="lead">テストの前に、配られた国語ID（数字6けた）を入れてください。前にやったテストの点数が見られます。</p>
  <section class="card"><div class="idbox"><input type="text" id="kid" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="国語ID（数字6けた）" value="${esc(S.kid)}"><button class="btn" id="idOk">つぎへ</button></div>
- <div class="err" id="err" role="alert"></div><p class="note">試作では 270031・270004・270117 が使えます。</p></section><div id="conf"></div>
+ <div class="err" id="err" role="alert"></div>${SUBMIT_URL?'':'<p class="note">試作では 270031・270004・270117 が使えます。</p>'}</section><div id="conf"></div>
  <div class="row"><button class="btn ghost" id="back">${bk?'もどる':'本文にもどる'}</button></div></main>`;
  const inp=$('#kid');inp.focus();
  inp.oninput=e=>{e.target.value=e.target.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,'');$('#err').textContent='';$('#conf').innerHTML=''};
  inp.onkeydown=e=>{if(e.key==='Enter')$('#idOk').click()};
- $('#idOk').onclick=()=>{const id=inp.value;
+ $('#idOk').onclick=async()=>{const id=inp.value,ok=$('#idOk');
   if(!/^\d{2}[01]\d{3}$/.test(id)){$('#err').textContent='国語IDは数字6けたで入れてください。';return}
-  if(!VALID_IDS.includes(id)){$('#err').textContent='この国語IDは見つかりません。配られた紙を見て、もう一度たしかめてください。';return}
+  const notFound='この国語IDは見つかりません。配られた紙を見て、もう一度たしかめてください。';
+  if(SUBMIT_URL){ok.disabled=true;ok.textContent='確認中…';let found=null;
+   try{const r=await fetch(SUBMIT_URL+'?action=check&id='+id);const j=await r.json();if(j.ok)found=!!j.found}catch(e){}
+   ok.disabled=false;ok.textContent='つぎへ';
+   if(found===null){$('#err').textContent='国語IDを確かめられませんでした。インターネットにつながっているか確かめて、もう一度「つぎへ」を押してください。';return}
+   if(!found){$('#err').textContent=notFound;return}}
+  else if(!VALID_IDS.includes(id)){$('#err').textContent=notFound;return}
   $('#conf').innerHTML=`<section class="card confirm"><p style="margin:0 0 4px">この国語IDで合っていますか？</p><div class="big">${id}</div>
   <div class="row"><button class="btn red" id="yes">はい</button><button class="btn ghost" id="no">なおす</button></div></section>`;
   $('#yes').focus();$('#no').onclick=()=>{$('#conf').innerHTML='';inp.focus()};$('#yes').onclick=()=>{S.kid=id;go(nx||testHome)}};
@@ -596,9 +605,9 @@ function skBox(){
 }
 async function skSend(){
  const K=S.sk,t=skTask(K.type),btn=$('#sendBtn');btn.disabled=true;btn.textContent='送信中…';
- const rec={送信日時:new Date().toLocaleString('ja-JP'),国語ID:S.kid,作品名:CW().title,...(CW().own?{書いた人:CW().author,作品の種類:'自分でみつけた作品'}:{}),レベル:'作文にチャレンジ！',選んだ課題:t.l,選んだ一文:t.two?K.one:'',作文:K.text[K.type],字数:len(K.text[K.type]),書き方のヒント:K.hints.includes(K.type)?'見た':'見なかった'};
+ const rec={送信日時:new Date().toLocaleString('ja-JP'),国語ID:S.kid,作品名:CW().title,...(CW().own?{}:{作品ID:CW().id}),...(CW().own?{書いた人:CW().author,作品の種類:'自分でみつけた作品'}:{}),レベル:'作文にチャレンジ！',選んだ課題:t.l,選んだ一文:t.two?K.one:'',作文:K.text[K.type],字数:len(K.text[K.type]),書き方のヒント:K.hints.includes(K.type)?'見た':'見なかった'};
  let msg='',ok=true;
- if(SUBMIT_URL){try{await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(rec)});msg='<p class="score" style="font-size:32px">送信しました！</p>'}catch(e){ok=false;msg='<p class="err">送信できませんでした。もう一度ためすか、先生に知らせてください。</p>'}}
+ if(SUBMIT_URL)({ok,msg}=await post(rec));
  else msg=`<p style="font-size:22px;font-weight:700;margin:0">送信ボタンの確認まで完了！</p><p class="proto">試作メモ：まだ回答スプレッドシートにはつないでいません。本番では、次の内容が1行として記録されます。</p>`;
  if(!ok){$('#conf').innerHTML=`<section class="card">${msg}</section>`;btn.disabled=false;btn.textContent='送信する';return}
  addHist(S.kid,CW().id,'s',{d:new Date().toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'}),sc:null,max:null});
@@ -679,11 +688,11 @@ function egBox(){
 }
 async function egSend(){
  const K=S.ez,t=egTask(K.type),btn=$('#sendBtn');btn.disabled=true;btn.textContent='送信中…';
- const rec={送信日時:new Date().toLocaleString('ja-JP'),国語ID:S.kid,作品名:CW().title,...(CW().own?{書いた人:CW().author,作品の種類:'自分でみつけた作品'}:{}),レベル:'絵や図で表現してみよう！',選んだ課題:t.l,ひとこと:K.memo[K.type]||'',画像の枚数:K.imgs.length,アイデアのヒント:K.hints.includes(K.type)?'見た':'見なかった'};
+ const rec={送信日時:new Date().toLocaleString('ja-JP'),国語ID:S.kid,作品名:CW().title,...(CW().own?{}:{作品ID:CW().id}),...(CW().own?{書いた人:CW().author,作品の種類:'自分でみつけた作品'}:{}),レベル:'絵や図で表現してみよう！',選んだ課題:t.l,ひとこと:K.memo[K.type]||'',画像の枚数:K.imgs.length,アイデアのヒント:K.hints.includes(K.type)?'見た':'見なかった'};
  // 本番：画像はApps Scriptがドライブのフォルダに「国語ID_作品名_日時_番号.jpg」で保存し、スプレッドシートにはリンクを記録する
  const body=Object.assign({},rec,{画像:K.imgs.map(g=>g.data)});
  let msg='',ok=true;
- if(SUBMIT_URL){try{await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(body)});msg='<p class="score" style="font-size:32px">送信しました！</p>'}catch(e){ok=false;msg='<p class="err">送信できませんでした。もう一度ためすか、先生に知らせてください。</p>'}}
+ if(SUBMIT_URL)({ok,msg}=await post(body));
  else msg=`<p style="font-size:22px;font-weight:700;margin:0">送信ボタンの確認まで完了！</p><p class="proto">試作メモ：まだ回答スプレッドシートにはつないでいません。本番では、画像は先生のGoogleドライブのフォルダに保存され、スプレッドシートには次の内容と画像へのリンクが1行で記録されます。</p>`;
  if(!ok){$('#conf').innerHTML=`<section class="card">${msg}</section>`;btn.disabled=false;btn.textContent='送信する';return}
  addHist(S.kid,CW().id,'e',{d:new Date().toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'}),sc:null,max:null});
@@ -701,14 +710,21 @@ function sendBox(ready){
  box.innerHTML=`<section class="card"><p style="margin:0 0 10px">国語ID <b style="font-size:22px;letter-spacing:.15em">${S.kid}</b> で送信します。</p><button class="btn red" id="sendBtn">送信する</button></section><div id="conf"></div>`;
  $('#sendBtn').onclick=submit;
 }
+// 回答スプレッドシート（Apps Script）に送る。結果は {ok, msg}
+async function post(body){
+ try{const r=await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
+  if(j.ok)return {ok:true,msg:'<p class="score" style="font-size:32px">送信しました！</p>'};
+  return {ok:false,msg:`<p class="err">${esc(j.message||'送信できませんでした。インターネットにつながっているか確かめて、もう一度ためしてください。それでもだめなときは、先生に知らせてください。')}</p>`}}
+ catch(e){return {ok:false,msg:'<p class="err">送信できませんでした。インターネットにつながっているか確かめて、もう一度ためしてください。それでもだめなときは、先生に知らせてください。</p>'}}
+}
 async function send(){
  const T=S.work.tests[S.level],g=S.level<=2?grade():null;
- const rec={送信日時:new Date().toLocaleString('ja-JP'),国語ID:S.kid,作品名:S.work.title,レベル:S.level};
+ const rec={送信日時:new Date().toLocaleString('ja-JP'),国語ID:S.kid,作品名:S.work.title,作品ID:S.work.id,レベル:S.level};
  T.items.forEach((it,i)=>{const a=S.ans[i];rec['問'+(i+1)]=S.level===1?(a?'○':'×'):it.type==='multi'?(a||[]).map(j=>'アイウエ'[j]).join('・'):it.type==='choice'?'アイウエ'[a]:a});
  if(g)rec['自動採点']=`${g.sc}/${g.max}`;
  rec['ヒントを使った問題']=(S.hints||[]).length?[...S.hints].sort().map(i=>'問'+(i+1)).join('・'):'なし';
  let msg='',ok=true;
- if(SUBMIT_URL){try{await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(rec)});msg='<p class="score" style="font-size:32px">送信しました！</p>'}catch(e){ok=false;msg='<p class="err">送信できませんでした。もう一度ためすか、先生に知らせてください。</p>'}}
+ if(SUBMIT_URL)({ok,msg}=await post(rec));
  else msg=`<p style="font-size:22px;font-weight:700;margin:0">送信ボタンの確認まで完了！</p><p class="proto">試作メモ：まだ回答スプレッドシートにはつないでいません。本番では、次の内容が1行として記録されます。</p>`;
  if(ok)addHist(S.kid,S.work.id,S.level,{d:new Date().toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'}),sc:g?g.sc:null,max:g?g.max:null});
  return {ok,rec,msg};
